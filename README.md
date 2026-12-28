@@ -12,11 +12,13 @@ Zero dependencies. No build step. Works with plain HTML forms, React, Vue, Rails
 
 ## One tag
 
-Paste this where the picker should appear. No account, no key, no script of your own:
+Paste this where the picker should appear. It uses the open dataset without an account or API key.
+
+The examples pin the [0.6.0 source](https://github.com/vehiclesdb/make-model-dropdown/tree/8f444f459be938efdbb78ad20ddd7b936da5aeac) so the browser, npm and Rails all load the same build. The npm registry can lag behind this repository. Version 0.4.1 requires a manual `attach` call.
 
 ```html
 <div data-vehiclesdb-picker data-kind="car"></div>
-<script src="https://cdn.jsdelivr.net/npm/make-model-dropdown@0.6.0" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/vehiclesdb/make-model-dropdown@8f444f459be938efdbb78ad20ddd7b936da5aeac/make-model-dropdown.js" defer></script>
 ```
 
 The script finds every element with `data-vehiclesdb-picker`, builds a labelled make `<select>` and model `<select>` inside it (named `make` and `model`, so they submit with the surrounding form), and fills them from the open dataset (one request of about 0.6 MB compressed, shared by every picker on the page). The credit line goes under the last field.
@@ -26,7 +28,7 @@ With a free key from [vehiclesdb.com](https://vehiclesdb.com/users/sign_up?for=p
 ```html
 <div data-vehiclesdb-picker data-key="vdb_pk_your_key" data-kind="car" data-country="es"
      data-year data-search data-logos data-id-name="vehiclesdb_id"></div>
-<script src="https://cdn.jsdelivr.net/npm/make-model-dropdown@0.6.0" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/vehiclesdb/make-model-dropdown@8f444f459be938efdbb78ad20ddd7b936da5aeac/make-model-dropdown.js" defer></script>
 ```
 
 Each attribute is the `attach()` option of the same meaning (see [Options](#options)). An attribute missing on the element is read from the `<script>` tag, so `<script src=… data-key="vdb_pk_…">` configures every picker on the page.
@@ -76,7 +78,7 @@ Get a free publishable API key at [vehiclesdb.com](https://vehiclesdb.com/settin
 <select id="make"></select>
 <select id="model"></select>
 
-<script src="https://cdn.jsdelivr.net/npm/make-model-dropdown@0.6.0"></script>
+<script src="https://cdn.jsdelivr.net/gh/vehiclesdb/make-model-dropdown@8f444f459be938efdbb78ad20ddd7b936da5aeac/make-model-dropdown.js"></script>
 <script>
   VehiclesDropdown.attach({
     key: "vdb_pk_your_key",
@@ -103,7 +105,7 @@ The default, `version: "latest"`, follows the newest release, so new models and 
 ### npm
 
 ```bash
-npm install make-model-dropdown
+npm install https://github.com/vehiclesdb/make-model-dropdown/archive/8f444f459be938efdbb78ad20ddd7b936da5aeac.tar.gz
 ```
 
 ```js
@@ -114,24 +116,18 @@ VehiclesDropdown.attach({ key: "vdb_pk_your_key", make: "#make", model: "#model"
 
 `import` loads `make-model-dropdown.mjs`, a self-contained ES module (no imports of its own); `require` and `<script>` load the UMD file `make-model-dropdown.js`.
 
-A minified copy of the `<script>` build, `make-model-dropdown.min.js` (same code and behaviour), is published next to it:
+For a smaller download, use the minified script from the same commit.
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/make-model-dropdown@0.6.0/make-model-dropdown.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/vehiclesdb/make-model-dropdown@8f444f459be938efdbb78ad20ddd7b936da5aeac/make-model-dropdown.min.js" defer></script>
 ```
-
-The plain URL (`…/make-model-dropdown@0.6.0`) still serves the readable `make-model-dropdown.js`.
 
 ### Rails (importmap + Stimulus)
 
-```bash
-bin/importmap pin make-model-dropdown
-```
-
-or pin the ES module from the CDN in `config/importmap.rb`:
+Pin the ES module in `config/importmap.rb`.
 
 ```ruby
-pin "make-model-dropdown", to: "https://cdn.jsdelivr.net/npm/make-model-dropdown@0.6.0/make-model-dropdown.mjs"
+pin "make-model-dropdown", to: "https://cdn.jsdelivr.net/gh/vehiclesdb/make-model-dropdown@8f444f459be938efdbb78ad20ddd7b936da5aeac/make-model-dropdown.mjs"
 ```
 
 ```js
@@ -396,6 +392,7 @@ MIT for this library. Data: identity layer CC-BY 4.0, enrichment proprietary —
 
 ## Releasing (maintainers)
 
-1. Bump `version` in `package.json` AND the `version:` string in `make-model-dropdown.js`, keep them equal, then `npm run build`. Update the `@x.y.z` pins in this README.
+1. Bump `version` in `package.json` AND the `version:` string in `make-model-dropdown.js`, keep them equal, then `npm run build`.
 2. Re-vendor the dist into the website and verify the two files are byte-for-byte identical. The website's system test drives that copy against the real API, so a broken dist fails its CI.
-3. `npm publish` (owner ritual, like gem releases).
+3. Pin the installation examples to the full commit containing the built files. Verify the archive in an empty npm project and compare the three CDN files with the checked-in builds.
+4. `npm publish` (owner ritual, like gem releases). Switch examples to the versioned npm URLs only after the registry and CDN both serve the verified files.
